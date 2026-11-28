@@ -12,28 +12,28 @@
 class Tokendealer < Formula
   desc "Knows what each coding-assistant subscription has left, keeps work and private apart"
   homepage "https://github.com/sapn95/tokendealer"
-  version "0.1.1"
+  version "0.2.0"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/sapn95/tokendealer/releases/download/v0.1.1/tokendealer-v0.1.1-aarch64-apple-darwin.tar.gz"
-      sha256 "2046f7b1a9d2e874cb97abd564a288651a6bc1b8ef39b8cf7a44a10698c92349"
+      url "https://github.com/sapn95/tokendealer/releases/download/v0.2.0/tokendealer-v0.2.0-aarch64-apple-darwin.tar.gz"
+      sha256 "9daf4f1bcaa2f4217b11577d61e04e70b5ca82cded65d303e4fb15ae47286b3d"
     end
     on_intel do
-      url "https://github.com/sapn95/tokendealer/releases/download/v0.1.1/tokendealer-v0.1.1-x86_64-apple-darwin.tar.gz"
-      sha256 "ae4149190fa2920e32a6e0a35bf98e9940f2b920900f874c55cde45178435feb"
+      url "https://github.com/sapn95/tokendealer/releases/download/v0.2.0/tokendealer-v0.2.0-x86_64-apple-darwin.tar.gz"
+      sha256 "38f59c43b7a93d357580b1faa30ace3e5217f2f2da842011200ac6f85f6558a3"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/sapn95/tokendealer/releases/download/v0.1.1/tokendealer-v0.1.1-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "6bbcebc9fef668ae6e0140e783fc6ab590158e2ddb2a6a92c11e421a13194135"
+      url "https://github.com/sapn95/tokendealer/releases/download/v0.2.0/tokendealer-v0.2.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "25fbea279a206010290a1c702f20b12aa19d607a0a53c834665ac382e31e7814"
     end
     on_intel do
-      url "https://github.com/sapn95/tokendealer/releases/download/v0.1.1/tokendealer-v0.1.1-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "e3a9754efab5d1e24dd6fd7c07745215b561c556aa4a97ae1b219821a22e4aed"
+      url "https://github.com/sapn95/tokendealer/releases/download/v0.2.0/tokendealer-v0.2.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "62eda0d7dcfa9ee352f078566010358a4064155ad68e8494c6fa8f96c8ed59c0"
     end
   end
 
