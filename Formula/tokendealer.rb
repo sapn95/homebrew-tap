@@ -4,6 +4,11 @@
 # `brew install sapn95/tap/tokendealer` works. The tap's hourly updater takes
 # this file out of whichever release is newest, points its urls at that
 # release and writes each sha256 from the archive it downloaded.
+#
+# The checksums below are therefore not to be trusted, and nobody installs from
+# here: a checksum cannot be written before the tag it belongs to exists, so
+# the copy of this file inside a release names the archives without knowing
+# their sums.
 class Tokendealer < Formula
   desc "Knows what each coding-assistant subscription has left, keeps work and private apart"
   homepage "https://github.com/sapn95/tokendealer"
