@@ -415,6 +415,28 @@ class ReplacedFile(UpdaterTest):
         self.assertEqual(path.read_text(), before)
         self.assertEqual((code, output), (1, "changed=false\n"))
 
+    def test_a_replaced_file_is_refused_when_the_copy_in_the_release_trails_it(self) -> None:
+        # The usual state of a formula here: the tap is on the newest release,
+        # and the copy inside that release still names the one before it.
+        self.github.release("thing", "v1.0.0")
+        trailing = asset_formula("thing", "v1.0.0", STALE)
+        self.github.release("thing", "v1.1.0", {"Formula/thing.rb": trailing})
+        current = asset_formula("thing", "v1.1.0", self.github.sums("thing", "v1.1.0"))
+        path = self.tap("thing", current)
+
+        code, _, output = self.run_updater()
+
+        self.assertEqual(path.read_text(), current)
+        self.assertEqual((code, output), (0, "changed=false\n"))
+
+        self.github.files[asset_url("thing", "v1.1.0", "macos-arm64")] = b"replaced"
+
+        code, printed, output = self.run_updater()
+
+        self.assertEqual(path.read_text(), current)
+        self.assertEqual((code, output), (1, "changed=false\n"))
+        self.assertIn("thing-macos-arm64.tar.gz is no longer the file this tap pinned", printed)
+
     def test_the_formula_next_to_a_refused_one_still_moves(self) -> None:
         refused = self.tap_at("another", "v2.0.0")
         before = refused.read_text()
