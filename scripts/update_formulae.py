@@ -151,8 +151,29 @@ def formula_from_release(owner: str, repo: str, tag: str, name: str) -> str | No
     return None
 
 
-def rewrite(text: str, old_tag: str, new_tag: str) -> tuple[str, list[str]]:
+def pinned(text: str) -> dict[str, str]:
+    """Every url in a formula, with the sha256 written under it."""
+    pairs: dict[str, str] = {}
+    url: str | None = None
+    for line in text.splitlines():
+        url_match = URL_LINE.match(line)
+        if url_match:
+            url = url_match.group(2)
+            continue
+        sha_match = SHA_LINE.match(line)
+        if sha_match and url is not None:
+            pairs[url] = sha_match.group(2)
+            url = None
+    return pairs
+
+
+def rewrite(
+    text: str, old_tag: str, new_tag: str, vouched: dict[str, str]
+) -> tuple[str, list[str]]:
     """Returns the updated formula and what changed, or raises if a download failed.
+
+    `vouched` is what the tap's own file pins today, url to sha256 (`pinned`).
+    A download for a url that is already in there has to be that same file.
 
     `old_tag` is whatever tag the text being rewritten points at, which is not
     always the tag this tap was on: when the body has just been replaced by the
@@ -190,6 +211,24 @@ def rewrite(text: str, old_tag: str, new_tag: str) -> tuple[str, list[str]]:
             # asset. Skipping this download to save a round trip would put that
             # number in the tap and fail every install with a mismatch.
             pending_sha = checksum(new_url)
+
+            # A checksum may only change together with its url. When the tap
+            # already pins this exact url, the pin is the promise that `brew
+            # install` gets the file that was there when the tap first looked.
+            # A release asset can be replaced after publication and a tag can
+            # be moved, and the mismatch at install time is how anybody finds
+            # out. Writing the new number would make the tap vouch again, within
+            # the hour and under the same version, for whatever is served now,
+            # and that alarm would never ring. So it is refused and the run
+            # goes red. A file that was replaced on purpose is corrected in the
+            # formula by hand, by somebody who knows why it changed.
+            was = vouched.get(new_url)
+            if was is not None and was != pending_sha:
+                raise ValueError(
+                    f"{new_url.rsplit('/', 1)[-1]} is no longer the file this tap pinned "
+                    f"(sha256 was {was}, the download has {pending_sha})"
+                )
+
             updated.append(line.replace(url_match.group(2), new_url))
             notes.append(new_url.rsplit("/", 1)[-1])
             continue
@@ -271,7 +310,7 @@ def main() -> int:
         # decided after the rewrite, below.
 
         try:
-            updated, notes = rewrite(base, base_tag, new)
+            updated, notes = rewrite(base, base_tag, new, pinned(text))
             if base is not text:
                 notes.append("formula from the project")
         except Exception as error:

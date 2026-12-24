@@ -367,5 +367,90 @@ class ProjectCopy(UpdaterTest):
         self.assertEqual(code, 0)
 
 
+class ReplacedFile(UpdaterTest):
+    """A checksum changes together with its url, or not at all."""
+
+    def test_an_asset_replaced_under_the_pinned_tag_is_not_pinned_again(self) -> None:
+        path = self.tap_at("thing", "v1.0.0")
+        before = path.read_text()
+        url = asset_url("thing", "v1.0.0", "macos-arm64")
+        was = sha(self.github.files[url])
+        self.github.files[url] = b"uploaded over the published asset"
+
+        code, printed, output = self.run_updater()
+
+        self.assertEqual(path.read_text(), before)
+        self.assertEqual((code, output), (1, "changed=false\n"))
+        self.assertIn("thing.rb: v1.0.0 to v1.0.0 failed, left alone", printed)
+        self.assertIn("thing-macos-arm64.tar.gz is no longer the file this tap pinned", printed)
+        # Both numbers, so that whoever reads the red run can tell which is which.
+        self.assertIn(f"sha256 was {was}", printed)
+        self.assertIn(f"the download has {sha(self.github.files[url])}", printed)
+
+    def test_a_source_tarball_that_changed_under_its_tag_is_not_pinned_again(self) -> None:
+        self.github.release("thing", "v0.1.0")
+        url = source_url("thing", "v0.1.0")
+        path = self.tap("thing", source_formula("thing", "v0.1.0", sha(self.github.files[url])))
+        before = path.read_text()
+        self.github.files[url] = tarball("thing-0.1.0", {"README.md": "the tag was moved\n"})
+
+        code, printed, output = self.run_updater()
+
+        self.assertEqual(path.read_text(), before)
+        self.assertEqual((code, output), (1, "changed=false\n"))
+        self.assertIn("v0.1.0.tar.gz is no longer the file this tap pinned", printed)
+
+    def test_a_new_body_does_not_carry_a_replaced_file_in_with_it(self) -> None:
+        # The project's copy is a reason to write the formula again under an
+        # unchanged tag. It is not a reason to accept other bytes under it.
+        path = self.tap_at("thing", "v1.0.0", install="bin.install")
+        before = path.read_text()
+        sums = self.github.sums("thing", "v1.0.0")
+        copy = asset_formula("thing", "v1.0.0", sums, install="libexec.install")
+        self.github.release("thing", "v1.0.0", {"Formula/thing.rb": copy})
+        self.github.files[asset_url("thing", "v1.0.0", "linux-x86_64")] = b"not what was published"
+
+        code, _, output = self.run_updater()
+
+        self.assertEqual(path.read_text(), before)
+        self.assertEqual((code, output), (1, "changed=false\n"))
+
+    def test_the_formula_next_to_a_refused_one_still_moves(self) -> None:
+        refused = self.tap_at("another", "v2.0.0")
+        before = refused.read_text()
+        self.github.files[asset_url("another", "v2.0.0", "macos-arm64")] = b"replaced"
+        moving = self.tap_at("thing", "v1.0.0")
+        self.github.release("thing", "v1.1.0")
+
+        code, _, output = self.run_updater()
+
+        self.assertEqual(refused.read_text(), before)
+        fresh = self.github.sums("thing", "v1.1.0")
+        self.assertEqual(moving.read_text(), asset_formula("thing", "v1.1.0", fresh))
+        self.assertEqual((code, output), (1, "changed=true\n"))
+
+
+class Pinned(unittest.TestCase):
+    def test_each_url_is_paired_with_the_checksum_under_it(self) -> None:
+        sums = {"macos-arm64": "a" * 64, "linux-x86_64": "b" * 64}
+        self.assertEqual(
+            upd.pinned(asset_formula("thing", "v1.0.0", sums)),
+            {
+                asset_url("thing", "v1.0.0", "macos-arm64"): "a" * 64,
+                asset_url("thing", "v1.0.0", "linux-x86_64"): "b" * 64,
+            },
+        )
+
+    def test_a_checksum_belongs_to_one_url_only(self) -> None:
+        text = (
+            f'  url "{source_url("thing", "v1.0.0")}"\n'
+            f'  sha256 "{"a" * 64}"\n'
+            "  resource do\n"
+            f'    sha256 "{"b" * 64}"\n'
+            "  end\n"
+        )
+        self.assertEqual(upd.pinned(text), {source_url("thing", "v1.0.0"): "a" * 64})
+
+
 if __name__ == "__main__":
     unittest.main()
