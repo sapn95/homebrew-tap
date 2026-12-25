@@ -49,6 +49,14 @@ jobs:
 
       - name: look for new releases
         id: update
+        # A failure here is not the end of the job. The script leaves a formula
+        # it could not update alone, writes the others, and exits 1 to say that
+        # something failed. While that exit code ended the job, the formulae it
+        # had written were thrown away with the runner: one release asset
+        # answering 504 kept every other formula where it was for as long as it
+        # lasted. So what was written is checked and committed below as usual,
+        # and the last step makes the run red again.
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/update_formulae.py
@@ -119,3 +127,12 @@ jobs:
           # and this job's commit is never worth more than theirs.
           git pull --rebase --quiet origin main
           git push origin HEAD:main
+
+      - name: fail when a formula could not be updated
+        # `outcome` is the result of the step before continue-on-error was
+        # applied to it. Last on purpose, and without `always()`: when a step
+        # above has failed the job is red already, and this has nothing to add.
+        if: steps.update.outcome == 'failure'
+        run: |
+          echo "::error::A formula could not be updated; the step 'look for new releases' says which and why."
+          exit 1
