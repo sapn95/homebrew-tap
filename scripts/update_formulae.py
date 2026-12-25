@@ -217,8 +217,8 @@ def rewrite(
             # install` gets the file that was there when the tap first looked.
             # A release asset can be replaced after publication and a tag can
             # be moved, and the mismatch at install time is how anybody finds
-            # out. Writing the new number would make the tap vouch again, within
-            # the hour and under the same version, for whatever is served now,
+            # out. Writing the new number would make the tap vouch again, at its
+            # next run and under the same version, for whatever is served now,
             # and that alarm would never ring. So it is refused and the run
             # goes red. A file that was replaced on purpose is corrected in the
             # formula by hand, by somebody who knows why it changed.

@@ -433,8 +433,8 @@ class ReplacedFile(UpdaterTest):
         self.assertEqual((code, output), (1, "changed=false\n"))
 
     def test_a_replaced_file_is_refused_when_the_copy_in_the_release_trails_it(self) -> None:
-        # The usual state of a formula here: the tap is on the newest release,
-        # and the copy inside that release still names the one before it.
+        # A state formulae here are really in: the tap is on the newest release,
+        # and the copy inside that release still names an older one.
         self.github.release("thing", "v1.0.0")
         trailing = asset_formula("thing", "v1.0.0", STALE)
         self.github.release("thing", "v1.1.0", {"Formula/thing.rb": trailing})

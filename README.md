@@ -41,7 +41,7 @@ What protection bought was review, and nobody reviews a machine-written
 checksum. What it cost was every release needing somebody to press a button,
 and the updater going red for having done its job.
 
-Two things stand in its place:
+Three things stand in its place:
 
 - **`ruby -c` over every formula runs inside the update job, before the push.**
   It has to be there: a push made with the Actions token triggers no workflows
@@ -49,6 +49,13 @@ Two things stand in its place:
   `main` is protected.
 - **The ruleset still refuses deletion and force-push**, which binds the
   updater exactly as much as it binds anybody.
+- **A checksum changes only together with its url.** When the file behind a url
+  the tap already pins is no longer the one it pinned, the updater leaves that
+  formula alone and its run goes red, naming the file and both checksums. The
+  next release clears that by itself. A file that was replaced on purpose is
+  corrected in the formula by hand; the message names the first one only, and
+  the release page lists the checksum of every asset. A formula added by hand
+  needs its real checksums from the start, for the same reason.
 
 Turning classic protection back on does not break anything visibly — it stops
 the updater, quietly, and the tap falls behind until somebody notices that
