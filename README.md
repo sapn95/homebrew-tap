@@ -53,3 +53,17 @@ Two things stand in its place:
 Turning classic protection back on does not break anything visibly — it stops
 the updater, quietly, and the tap falls behind until somebody notices that
 `brew upgrade` has not moved in a while.
+
+## Development
+
+The updater in [`scripts/update_formulae.py`](scripts/update_formulae.py) has
+tests. They run it against a GitHub that lives in memory and need nothing but
+Python:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+CI runs them on every pull request, next to `ruff`, `ruby -c` over every
+formula and the workflow linters; [`ci.yml`](.github/workflows/ci.yml) has the
+commands.
