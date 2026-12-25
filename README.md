@@ -17,8 +17,8 @@ brew install sapn95/tap/git-tidy
 The tap keeps itself current. A scheduled workflow here,
 [`update-formulae.yml`](.github/workflows/update-formulae.yml), asks each
 project for its newest release, takes the formula that release carries for
-itself where it has one, and writes the urls and the checksums from the files
-it downloaded.
+itself where it has a usable one, and writes the urls and the checksums from
+the files it downloaded.
 
 It is scheduled every hour, but GitHub starts a scheduled workflow when it has
 room, which for this one has been a few times a day. A new release therefore
@@ -32,8 +32,7 @@ force-push**, and that is deliberate rather than an oversight. Please read this
 before switching it back on.
 
 The updater commits straight to `main` with the Actions token. It cannot go
-through a pull request instead,
-and the reason is GitHub's own loop prevention:
+through a pull request instead, and the reason is GitHub's own loop prevention:
 
 - A pull request created with the Actions token **triggers no workflows**, so
   the required status checks never report and the pull request can never be
