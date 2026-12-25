@@ -294,6 +294,23 @@ class Failures(UpdaterTest):
         self.assertEqual(moving.read_text(), asset_formula("thing", "v1.1.0", fresh))
         self.assertEqual((code, output), (1, "changed=true\n"))
 
+    def test_a_project_that_cannot_be_asked_does_not_stop_the_others(self) -> None:
+        # The other way to fail: before there is a tag to move to, on a path of
+        # its own through the loop. The workflow relies on this one as well.
+        stuck = self.tap_at("another", "v2.0.0")
+        before = stuck.read_text()
+        self.github.latest["another"] = http_error("releases/latest", 504, "Gateway Time-out")
+        moving = self.tap_at("thing", "v1.0.0")
+        self.github.release("thing", "v1.1.0")
+
+        code, printed, output = self.run_updater()
+
+        self.assertIn(f"another.rb: could not ask {OWNER}/another", printed)
+        self.assertEqual(stuck.read_text(), before)
+        fresh = self.github.sums("thing", "v1.1.0")
+        self.assertEqual(moving.read_text(), asset_formula("thing", "v1.1.0", fresh))
+        self.assertEqual((code, output), (1, "changed=true\n"))
+
 
 class ProjectCopy(UpdaterTest):
     """The formula a project carries for itself inside the release's own tarball."""

@@ -76,9 +76,10 @@ jobs:
         with:
           persist-credentials: false
       # The updater writes what `brew` runs on other people's machines and
-      # pushes it without a pull request, so these tests are the only reader
-      # its output has. Standard library only, like the script itself: there
-      # is nothing to install, and the command is the same on a laptop.
+      # pushes it without a pull request, so these tests are the only thing
+      # that runs it before it runs for real. Standard library only, like the
+      # script itself: there is nothing to install, and the command is the same
+      # on a laptop.
       - name: unittest
         run: python3 -m unittest discover -s tests -v
 
